@@ -1,0 +1,18 @@
+# Cambios
+
+Lo más nuevo arriba.
+
+## 1.1.0 · 20-12-2026
+
+- **Funciona con el kit que ya tienen los editores**: el estilo Ascent al día y el alineador de palabras ahora viajan dentro de la skill (`herramientas/kit_ascent/`), porque el kit instalado puede traer una versión más vieja.
+- `probar.py`: autochequeo de la computadora; dice qué falta y cómo arreglarlo.
+- Emojis y música ya no son obligatorios en la instalación: salen de cada paquete.
+
+## 1.0.0 · 20-12-2026
+
+- Primera versión. Junta cómo trabaja el Editor IA después de las correcciones de Jeis del 13 al 19-12 (MarcaA G20/G22/G23, MarcaB G93/G95/G96).
+- `proyecto.py`: retocar un proyecto de CapCut ya editado sin reinstalarlo (estado, cambiar-clip, subs-y, sacar-texto, estilo-texto, trasplantar, esperar).
+- `carteles.py`: carteles como imagen en los estilos aprobados (blanco, rojo, TikTok, check verde) con emoji de iPhone.
+- `censurar.py`, `rellenar.py`, `capa_mascara.py`: censura de tabaco para Meta, con «tabaquería» incluida y la máscara en su propia capa.
+- `entregar.py`: −14 LUFS y nombre con el código del guion.
+- `rutas.py`: ninguna ruta fija; cada máquina pone las suyas en `local/rutas.json`.

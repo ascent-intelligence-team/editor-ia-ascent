@@ -1,0 +1,7 @@
+{
+  "kit": "~/agencia-kit-edicion",
+  "emojis": "RUTA/A/EMOJIS APPLE",
+  "musica": "RUTA/A/LA/BIBLIOTECA DE MUSICA",
+  "hf_cache": "RUTA/FUERA/DEL/DISCO/DEL/SISTEMA/hf-cache",
+  "fuentes_extra": ["RUTA/A/poppins"]
+}
