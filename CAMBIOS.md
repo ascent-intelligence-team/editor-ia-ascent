@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba.
 
+## 1.3.0 · 21-12-2026
+
+- **Se actualiza sola.** Un gancho de Claude Code busca versión nueva cada vez que la persona escribe (como mucho cada 10 minutos), la baja y le avisa al chat que relea las reglas. Ya no hay que mandar el mensaje de actualizar. Quien tenía una versión anterior lo manda una última vez.
+- Cuando un chat largo se resume, se le recuerda releer las reglas.
+
 ## 1.2.0 · 21-12-2026
 
 Lo que Jeis corrigió en un video animado con voz en off, ya adentro de la herramienta:

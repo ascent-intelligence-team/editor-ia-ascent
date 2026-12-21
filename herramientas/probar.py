@@ -15,6 +15,11 @@ def linea(ok, que, arreglo="", obligatorio=True):
         mal.append(que)
 
 
+try:                                          # la skill se actualiza sola: el gancho queda puesto en Claude Code
+    import gancho
+    linea(gancho.instalar() == 0, "actualización automática (gancho de Claude Code)", "no pude escribir settings.json de Claude Code; se actualiza a mano con git pull", False)
+except Exception as e:                        # noqa: BLE001
+    linea(False, "actualización automática: " + str(e)[:120], "", False)
 linea(bool(rutas.KIT), "kit de edición de Ascent (agencia-kit-edicion)",
       "instalar primero el paquete «SKILL EDICION ASCENT» que manda Jeis; si está en otra carpeta, ponerla en local/rutas.json")
 if rutas.KIT:

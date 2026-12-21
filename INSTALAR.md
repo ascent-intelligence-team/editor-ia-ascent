@@ -11,4 +11,4 @@ Lo sigue Claude paso a paso. No pidas claves ni tokens por el chat.
 
 Al terminar, decirle a la persona en 3 líneas que ya puede escribir `/editor-ia-ascent` (en un chat nuevo) y pasar la carpeta del video.
 
-Actualizar: `git pull` dentro de la carpeta de la skill y volver a correr la prueba del paso 4.
+**Se actualiza sola.** La prueba del paso 4 deja puesto un gancho en Claude Code (`herramientas/gancho.py`): cada vez que la persona escribe, busca versión nueva (como mucho cada 10 minutos), la baja y le avisa al chat que relea las reglas. Lo propio de la máquina (`local/`) no se toca; si alguien editó un archivo de la skill, queda copia en `local/respaldo/`. A mano: `python herramientas/actualizar.py`. Para sacarlo: `python herramientas/gancho.py --quitar`.

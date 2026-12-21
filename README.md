@@ -12,7 +12,11 @@ En Claude Code, pegar:
 
 > Instalá la skill Editor IA de Ascent: cloná https://github.com/ascent-intelligence-team/editor-ia-ascent en ~/.claude/skills/editor-ia-ascent y seguí su INSTALAR.md paso a paso. No me pidas claves ni tokens por el chat.
 
-## Actualizar con un mensaje
+## Se actualiza sola
+
+Desde la 1.3.0 no hay que pedir nada: cada vez que escribís en Claude Code, la skill busca versión nueva, la baja y trabaja con ella.
+
+Solo quien la instaló ANTES de la 1.3.0 tiene que pegar este mensaje una única vez:
 
 > Actualizá la skill Editor IA de Ascent: hacé `git pull` en ~/.claude/skills/editor-ia-ascent y corré su prueba (`herramientas/probar.py`) con el Python del kit. Mostrame el resultado.
 
