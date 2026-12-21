@@ -12,6 +12,10 @@ En Claude Code, pegar:
 
 > Instalá la skill Editor IA de Ascent: cloná https://github.com/ascent-intelligence-team/editor-ia-ascent en ~/.claude/skills/editor-ia-ascent y seguí su INSTALAR.md paso a paso. No me pidas claves ni tokens por el chat.
 
+## Actualizar con un mensaje
+
+> Actualizá la skill Editor IA de Ascent: hacé `git pull` en ~/.claude/skills/editor-ia-ascent y corré su prueba (`herramientas/probar.py`) con el Python del kit. Mostrame el resultado.
+
 ## Usar
 
 Escribir `/editor-ia-ascent` y pasar la carpeta, o pedirlo con tus palabras: «editame este entero», «cambiá esta escena por otra», «los subtítulos al medio», «mirá que los volúmenes estén bien».

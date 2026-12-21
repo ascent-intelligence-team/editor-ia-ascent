@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba.
 
+## 1.1.1 · 21-12-2026
+
+- **Alcanza con el mensaje**: la prueba pone al día sola el kit instalado (`poner_al_dia.py`): le agrega el script de volumen y el de voz en off si no los trae, y corrige las rutas de otra computadora que venían en los primeros paquetes. Ya no hace falta pedir un paquete nuevo.
+
 ## 1.1.0 · 20-12-2026
 
 - **Funciona con el kit que ya tienen los editores**: el estilo Ascent al día y el alineador de palabras ahora viajan dentro de la skill (`herramientas/kit_ascent/`), porque el kit instalado puede traer una versión más vieja.

@@ -18,8 +18,10 @@ def linea(ok, que, arreglo="", obligatorio=True):
 linea(bool(rutas.KIT), "kit de edición de Ascent (agencia-kit-edicion)",
       "instalar primero el paquete «SKILL EDICION ASCENT» que manda Jeis; si está en otra carpeta, ponerla en local/rutas.json")
 if rutas.KIT:
+    import poner_al_dia                      # agrega al kit lo que le falte y corrige rutas de otra computadora
+    poner_al_dia.main()
     for s in ("capcut_draft.py", "hooks_en_proyecto.py", "instalar_capcut_mac.py", "volumen_redes.py", "voz_a_tomas.py", "transcribe.py", "matting.py"):
-        linea(os.path.exists(f"{rutas.K}/{s}"), "kit · " + s, "el kit está incompleto o viejo: pedirle a Jeis el paquete actual")
+        linea(os.path.exists(f"{rutas.K}/{s}"), "kit · " + s, "el kit está incompleto: correr python -P herramientas/poner_al_dia.py; si sigue faltando, avisarle a Jeis")
     linea(os.path.exists(rutas.KIT + "/presets/ascent-presets.json"), "kit · presets de Ascent", "falta la capa Ascent del paquete")
     for f in ("TikTokSans-ExtraBold.ttf", "TikTokSans-SemiBold.ttf", "InterDisplay-Bold.ttf", "Poppins-Bold.ttf"):
         try:
