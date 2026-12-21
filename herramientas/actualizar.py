@@ -14,6 +14,9 @@ SKILL = os.path.dirname(AQUI)
 LOCAL = SKILL + "/local"
 
 
+OFICIAL = "github.com/ascent-intelligence-team/editor-ia-ascent"      # solo se actualiza desde acá
+
+
 def version():
     try:
         return open(SKILL + "/VERSION", encoding="utf-8").read().strip()
@@ -56,6 +59,10 @@ def main(args):
         return 0
     if not os.path.exists(SKILL + "/.git") or not shutil.which("git"):
         print(f"editor-ia-ascent {v0}: la skill no vino de GitHub, no se actualiza sola.")
+        return 0
+    url = git("remote", "get-url", "origin").stdout.strip().lower().removesuffix(".git").rstrip("/")
+    if os.environ.get("ASCENT_SKILL_ORIGEN", OFICIAL) != url.split("://")[-1].split("@")[-1].replace("github.com:", "github.com/"):
+        print(f"editor-ia-ascent {v0}: el origen no es el repositorio oficial de Ascent; no se actualiza sola.")
         return 0
     if git("fetch", "-q", "origin", t=30).returncode != 0:
         print(f"editor-ia-ascent {v0}: no pude buscar versión nueva (sin conexión). Sigo con esta.")
@@ -105,10 +112,6 @@ def main(args):
     n = novedades(v0)
     if n:
         print(n)
-    try:                                             # el kit instalado queda al día con lo que pide la versión nueva
-        subprocess.run([sys.executable, "-P", AQUI + "/poner_al_dia.py"], capture_output=True, timeout=25)
-    except Exception:  # noqa: BLE001
-        pass
     print("\nAntes de seguir, volver a leer SKILL.md y REGLAS.md (cambiaron).")
     return 0
 

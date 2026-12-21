@@ -108,7 +108,7 @@ def leer(f):
 
 
 def al_mensaje(entrada):
-    salida = buscar_version()
+    buscar_version()
     v = actualizar.version()
     os.makedirs(SESIONES, exist_ok=True)
     marca = SESIONES + "/%s.txt" % "".join(ch for ch in str(entrada.get("session_id", "x")) if ch.isalnum() or ch in "-_")
@@ -125,12 +125,11 @@ def al_mensaje(entrada):
         escribir("no:%d" % hasta)
         return
     escribir(v)
-    nov = salida.split("ACTUALIZADA", 1)[1].split("Antes de seguir")[0].strip() if "ACTUALIZADA" in salida else ""
     decir("UserPromptSubmit",
           "[%s %s] La skill que usa este chat está en la versión %s%s. ANTES de responder: volvé a leer %s y %s (y %s si existe) "
-          "y trabajá con esta versión; si es útil, contale a la persona en una línea qué cambió.%s"
+          "y trabajá con esta versión; qué cambió está en CAMBIOS.md de esa carpeta."
           % (NOMBRE, v, v, "" if not vista else " (este chat había leído la %s)" % vista, SKILL + "/SKILL.md", SKILL + "/REGLAS.md",
-             LOCAL + "/REGLAS.md", ("\nNovedades:\n" + nov[:1500]) if nov else ""))
+             LOCAL + "/REGLAS.md"))
 
 
 def al_resumir(entrada):

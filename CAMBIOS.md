@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba.
 
+## 1.3.1 · 21-12-2026
+
+- La actualización automática solo baja versiones del repositorio oficial de Ascent, y el aviso al chat es un texto fijo.
+
 ## 1.3.0 · 21-12-2026
 
 - **Se actualiza sola.** Un gancho de Claude Code busca versión nueva cada vez que la persona escribe (como mucho cada 10 minutos), la baja y le avisa al chat que relea las reglas. Ya no hay que mandar el mensaje de actualizar. Quien tenía una versión anterior lo manda una última vez.
