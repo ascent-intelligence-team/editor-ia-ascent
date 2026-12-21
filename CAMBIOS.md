@@ -2,6 +2,16 @@
 
 Lo más nuevo arriba.
 
+## 1.2.0 · 21-12-2026
+
+Lo que Jeis corrigió en un video animado con voz en off, ya adentro de la herramienta:
+
+- **Zooms siempre por debajo de los subtítulos y carteles.** El estilo ya los pone ahí; `proyecto.py estado` avisa si alguno quedó encima y `proyecto.py capas` lo acomoda.
+- **Zooms en videos animados:** `proyecto.py zooms` pone «Lentes de zoom» (velocidad 6, intervalo 12) en los tramos que le digas, nunca desde el segundo 0.
+- **Subtítulos en zona segura:** `estado` avisa los que quedaron tan abajo que la app los tapa al publicar, y `subs-y --clip` los sube plano por plano en las 3 líneas de tiempo.
+- **Voz sin espacios:** `apretar_voz.py` acorta los silencios sin comerse palabras.
+- Reglas nuevas en REGLAS §3, §4 y §6 (también: etiquetas de oferta en rojo puro).
+
 ## 1.1.1 · 21-12-2026
 
 - **Alcanza con el mensaje**: la prueba pone al día sola el kit instalado (`poner_al_dia.py`): le agrega el script de volumen y el de voz en off si no los trae, y corrige las rutas de otra computadora que venían en los primeros paquetes. Ya no hace falta pedir un paquete nuevo.

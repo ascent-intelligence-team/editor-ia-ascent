@@ -343,8 +343,8 @@ def zoom(d):
         s["target_timerange"] = {"start": int(t), "duration": int(min(Z["duracion_s"] * US, total - t))}
         pista["segments"].append(s)
         t += Z["cada_s"] * US; n += 1
-    if n:
-        d["tracks"].append(pista)
+    if n:      # Jeis 21-12: el zoom va SIEMPRE por debajo de subtítulos y carteles (antes de la primera pista de texto)
+        d["tracks"].insert(next((k for k, t in enumerate(d["tracks"]) if t["type"] == "text"), len(d["tracks"])), pista)
     return n
 
 

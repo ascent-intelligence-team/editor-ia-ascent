@@ -26,6 +26,8 @@ Cada regla viene de una corrección real. Si una regla choca con el guion o con 
 
 - **Cuando editás vos el video entero, las 3 líneas de tiempo van COMPLETAS** (hook + cuerpo): la persona solo mira y exporta. (Solo cuando el cuerpo lo va a pulir un editor, la 02 y la 03 llevan solo el hook.)
 - **Nada de animación ni efecto en el segundo 0.** El zoom suave arranca después, nunca al inicio.
+- **El zoom va SIEMPRE por debajo de los subtítulos y los carteles**: la pista del efecto queda entre el video y los textos. Por encima, el zoom agranda y mueve también las letras. Se mira en las 3 líneas de tiempo (en los hooks 2 y 3 suele quedar arriba): `proyecto.py estado` lo avisa y `proyecto.py capas` lo acomoda. (21-12: «los zooms no pueden estar por encima de los subtítulos, siempre por abajo».)
+- **En videos animados (3D), jugar con zooms.** «Lentes de zoom» con velocidad 6 e intervalo 12, en tramos que cubren varias escenas seguidas; el primero arranca desde el segundo plano, no en el primero. Se ponen con `proyecto.py zooms`. (21-12: «usa zooms, juega con zooms, la mayoría de veces para los animados aporta».)
 - **Voz sola abajo, clips sueltos arriba.** Nunca un video ya pegado a su audio: siempre hay un corte que la persona corrige a mano.
 - **Clip hablado tapado por otra imagen:** su voz va como audio aparte, recortada igual y al mismo nivel que el resto.
 - **Pantalla dividida = dos clips separados**, cada uno entero con el recorte puesto en CapCut (no recortado con ffmpeg), para poder reacomodarlos. El recorte no corta la tapa ni la etiqueta del frasco.
@@ -41,6 +43,8 @@ Cada regla viene de una corrección real. Si una regla choca con el guion o con 
 - **Subtítulos cortados por sentido**, sin coma ni punto, en minúscula en el estilo TikTok (caja blanca, letra negra, TikTok Sans). Hasta 5 palabras si la referencia lo hace; no se corta en «y», «la», «de».
 - **Si la persona recortó o movió la voz, los subtítulos se rehacen sobre SU línea de tiempo** (cada palabra se ubica en el pedazo de voz donde quedó). Nunca se reusan los tiempos viejos.
 - **En pantalla dividida el subtítulo va al medio**, sobre la unión de las dos mitades (y = 0), no abajo. Cuando entra el cuerpo vuelve a su altura normal (−0,46).
+- **Subtítulos en zona segura: nunca abajo de todo**, ni siquiera para esquivar el producto. Al publicar el anuncio, los botones y el texto de la app tapan esa franja y no se leen. Si el producto ocupa el medio, el subtítulo SUBE (arriba del frasco o de la cabeza), no baja. Guía: altura y entre −0,32 y +0,64; por debajo de −0,5 no va nada que haya que leer, tampoco el precio ni las cuotas del cierre. Mirá varios cuadros del mismo plano: el frasco se mueve y puede quedar debajo del texto. `proyecto.py estado` avisa cuáles quedaron bajos y `subs-y --clip` los mueve plano por plano. (21-12: «si quedan así de abajo, nunca se van a leer cuando se publique el anuncio».)
+- **Etiquetas de oferta** («2X1», «STOCK · 80 % VENDIDO»): fondo rojo puro `#FF0000` y letra blanca, como texto editable de CapCut. Ni negro ni rojo suave o rosado.
 - **Carteles: fondo blanco, letra negra.** El azul marino no, aunque la referencia lo traiga. El rojo de oferta sí.
 - **Cartelito de sección** («Semana 1», «Semana 2»): caja roja de TikTok, letra blanca, cada uno hasta que entra el siguiente.
 - **Cuadrito orgánico:** caja blanca, letra negra TikTok Sans y el ✅ verde de iPhone al lado, como hecho en TikTok. Va en lo importante (desafío, precio, descuento). Una enumeración se arma como lista que suma un renglón por vez.
@@ -62,6 +66,7 @@ Cada regla viene de una corrección real. Si una regla choca con el guion o con 
 ## 6. Audio
 
 - **Música de la biblioteca de la marca**, nunca generada, y con el tono del producto (un producto elegante lleva música elegante).
+- **Voz en off sin espacios, ritmo TikTok, y sin comerse palabras.** Los silencios largos se acortan con `apretar_voz.py` (corta por energía, no por los tiempos de la transcripción) y después se vuelve a transcribir la voz ya apretada y se compara con el guion palabra por palabra.
 - **Nivel medido, no a ojo:** la música queda unos 13 dB por debajo de la voz; va en la última pista.
 - **Entrega a −14 LUFS.** CapCut exporta bajo (cerca de −23): cada MP4 exportado pasa por `entregar.py` y lo que se entrega es lo de `VOLUMEN OK`.
 

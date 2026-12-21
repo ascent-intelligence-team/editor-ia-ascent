@@ -5,7 +5,11 @@ Siempre: CapCut CERRADO del todo, respaldo antes, y se escriben los dos draft_co
   python -P proyecto.py estado      <proyecto>                    pistas, tiempos, refs rotas, archivos que faltan, ¿lo editó él?
   python -P proyecto.py esperar                                   espera a que CapCut se cierre (5 chequeos seguidos)
   python -P proyecto.py cambiar-clip <proyecto> --viejo "B2 stock limitado.mp4" --nuevo <archivo> [--desde 1.75]
-  python -P proyecto.py subs-y      <proyecto> --y 0 [--desde 0 --hasta 2.8] [--timeline 3]
+  python -P proyecto.py subs-y      <proyecto> --y 0 [--desde 0 --hasta 2.8] [--timeline 3] [--clip "05"]
+        --clip: solo los subtítulos que caen sobre ese clip (el nombre del archivo empieza así), en todas las líneas de tiempo.
+  python -P proyecto.py capas       <proyecto>                    deja los zooms por DEBAJO de subtítulos y carteles
+  python -P proyecto.py zooms       <proyecto> --tramos "4.5-11.9,13-20" --timeline 1 [--rango 0.12 --velocidad 0.06]
+        «Lentes de zoom» sobre esos tramos (segundos de ESA línea de tiempo), debajo de los textos. Nunca en el segundo 0.
   python -P proyecto.py sacar-texto <proyecto> "TABAQUERÍAS" ["OTRO"]
   python -P proyecto.py estilo-texto <proyecto> --textos "Hoja Entera|No es tu culpa" [--fuente InterDisplay-Bold.ttf] [--sin-borde] [--sombra]
   python -P proyecto.py trasplantar <proyecto> --donante <carpeta del borrador> [--audio] [--textos "Semana 1|Semana 2"]
@@ -128,6 +132,94 @@ def en_su_linea(pedazos, t):
 
 
 # ------------------------------------------------------------------ comandos
+ZONA_MIN = -0.5      # altura y de CapCut (+1 arriba, −1 abajo). Más abajo, los botones y el texto de la app tapan el subtítulo al publicar.
+
+
+def subtitulos(d):
+    S = {m["id"] for m in d["materials"].get("texts", []) if m.get("type") == "subtitle"}
+    return [s for t in d["tracks"] if t["type"] == "text" for s in t["segments"] if s["material_id"] in S or t.get("flag") == 1]
+
+
+def fuera_de_zona(d):
+    T = textos(d)
+    return sorted((s["target_timerange"]["start"] / US, s["clip"]["transform"]["y"], T.get(s["material_id"], ""))
+                  for s in subtitulos(d) if s.get("clip") and s["clip"]["transform"]["y"] < ZONA_MIN)
+
+
+def zoom_encima(d):
+    tipos = [t["type"] for t in d["tracks"]]
+    return "text" in tipos and "effect" in tipos[tipos.index("text"):]
+
+
+def ordenar_capas(d):
+    """Los efectos (zoom) que quedaron encima de un texto bajan a justo antes del primer texto. No se toca nada más."""
+    T = d["tracks"]
+    i = next((k for k, t in enumerate(T) if t["type"] == "text"), None)
+    if i is None:
+        return 0
+    arriba = [t for t in T[i:] if t["type"] == "effect"]
+    if arriba:
+        d["tracks"] = T[:i] + arriba + [t for t in T[i:] if t["type"] != "effect"]
+        for k, t in enumerate(d["tracks"]):
+            for s in t["segments"]:
+                s["track_render_index"] = k
+    return len(arriba)
+
+
+def de_timeline(p, timeline):
+    fs = drafts(p)
+    if timeline:
+        ids = [t["id"] for t in abrir(p + "/Timelines/project.json")["timelines"]]
+        fs = [f for f in fs if ids[timeline - 1] in f] + ([fs[0]] if timeline == 1 else [])
+    return fs
+
+
+def cmd_capas(p):
+    antes_de_escribir(p)
+    for f in drafts(p):
+        d = abrir(f)
+        n = ordenar_capas(d)
+        if n:
+            guardar(f, d)
+        print(os.path.relpath(f, p), "· zooms bajados debajo de los textos:", n)
+
+
+def cmd_zooms(p, tramos, timeline, rango, velocidad):
+    tr = [tuple(float(x) for x in t.split("-")) for t in tramos.split(",") if t.strip()]
+    if not tr or any(a < 0.5 or b <= a for a, b in tr):
+        raise SystemExit("PARADO: cada tramo es inicio-fin en segundos, y ninguno arranca en el segundo 0 (nada de efecto al inicio).")
+    pre = rutas.KIT + "/presets"
+    mat0 = abrir(pre + "/fx_lentes_zoom.json"); tpl = abrir(pre + "/fx_lentes_zoom_seg.json")
+    if not os.path.exists(mat0.get("path", "")):
+        mat0["path"] = ""                                  # CapCut lo baja solo por effect_id
+    for q in mat0.get("adjust_params", []):
+        if q.get("name") == "effects_adjust_range":
+            q["value"] = rango
+        if q.get("name") == "effects_adjust_speed":
+            q["value"] = velocidad
+    antes_de_escribir(p)
+    nid = lambda: __import__("uuid").uuid4().hex.upper()
+    for f in de_timeline(p, timeline):
+        d = abrir(f)
+        pista = dict(copy.deepcopy(tpl["track"]), id=nid(), segments=[])
+        for a, b in tr:
+            b = min(b, d["duration"] / US)
+            if b - a < 0.3:
+                continue
+            m = dict(copy.deepcopy(mat0), id=nid()); d["materials"].setdefault("video_effects", []).append(m)
+            x0, x1 = round(a * 30) * US // 30, round(b * 30) * US // 30
+            pista["segments"].append(dict(copy.deepcopy(tpl["segment"]), id=nid(), material_id=m["id"],
+                                          target_timerange={"start": x0, "duration": x1 - x0}))
+        i = next((k for k, t in enumerate(d["tracks"]) if t["type"] == "text"), len(d["tracks"]))
+        d["tracks"].insert(i, pista)
+        ordenar_capas(d)
+        for k, t in enumerate(d["tracks"]):
+            for s in t["segments"]:
+                s["track_render_index"] = k
+        guardar(f, d)
+        print(os.path.relpath(f, p), "· zooms puestos", len(pista["segments"]), "· pista", i, "(debajo de los textos)")
+
+
 def cmd_estado(p):
     print("CapCut:", "cerrado" if cerrado() else "ABIERTO (no escribir)")
     pj = p + "/Timelines/project.json"
@@ -136,6 +228,7 @@ def cmd_estado(p):
     for f in drafts(p):
         d = abrir(f)
         T, M = textos(d), medios(d)
+        M.update({m["id"]: m.get("name", "") for m in d["materials"].get("video_effects", [])})
         rot, fal = revisar(d)
         print(f"\n== {os.path.relpath(f, p)} · guardado {time.strftime('%d-%m %H:%M', time.localtime(os.path.getmtime(f)))} · "
               f"{d['duration'] / US:.2f} s · refs rotas {rot} · archivos que faltan {len(fal)}")
@@ -146,6 +239,12 @@ def cmd_estado(p):
             desc = " | ".join(f"{s['target_timerange']['start'] / US:.1f} {(T.get(s['material_id']) or os.path.basename(M.get(s['material_id'], '?')))[:16]}"
                               for s in segs[:8])
             print(f"   {i} {t['type']:5} {len(segs):3}  {desc}{' …' if len(segs) > 8 else ''}")
+        if zoom_encima(d):
+            print("   OJO: hay un zoom por ENCIMA de los subtítulos o carteles → proyecto.py capas")
+        bajos = fuera_de_zona(d)
+        if bajos:
+            print(f"   OJO: {len(bajos)} subtítulos debajo de la zona segura (y < {ZONA_MIN}), no se leen al publicar → subs-y --clip: "
+                  + " | ".join(f"{a:.1f} s y {y:.2f} «{x[:14]}»" for a, y, x in bajos[:6]) + (" …" if len(bajos) > 6 else ""))
     ant = glob.glob(p + "/draft_content.json.antes-ascent")
     if ant and os.path.getmtime(p + "/draft_content.json") - os.path.getmtime(ant[0]) > 600:
         print("\nOJO: el proyecto se guardó después de la instalación → la persona lo EDITÓ. No reinstalar: retocar adentro.")
@@ -180,22 +279,20 @@ def cmd_cambiar_clip(p, viejo, nuevo, desde):
         print(os.path.relpath(f, p), "· clips cambiados", n, "· revisión", revisar(abrir(f)))
 
 
-def cmd_subs_y(p, y, desde, hasta, timeline):
+def cmd_subs_y(p, y, desde, hasta, timeline, clip=None):
     antes_de_escribir(p)
-    fs = drafts(p)
-    if timeline:
-        ids = [t["id"] for t in abrir(p + "/Timelines/project.json")["timelines"]]
-        fs = [f for f in fs if ids[timeline - 1] in f] + ([fs[0]] if timeline == 1 else [])
-    for f in fs:
+    for f in de_timeline(p, timeline):
         d = abrir(f)
-        S = {m["id"] for m in d["materials"]["texts"] if m.get("type") == "subtitle"}
+        M = medios(d)
+        V = [(s["target_timerange"]["start"] / US, (s["target_timerange"]["start"] + s["target_timerange"]["duration"]) / US)
+             for t in d["tracks"] if t["type"] == "video" for s in t["segments"]
+             if clip and os.path.basename(M.get(s["material_id"], "")).lower().startswith(clip.lower())]
         n = 0
-        for t in d["tracks"]:
-            for s in t["segments"]:
-                a = s["target_timerange"]["start"] / US
-                if s["material_id"] in S and desde - 0.02 <= a < hasta - 0.05:
-                    s["clip"]["transform"]["y"] = y
-                    n += 1
+        for s in subtitulos(d):
+            a = s["target_timerange"]["start"] / US
+            if desde - 0.02 <= a < hasta - 0.05 and (not clip or any(p0 - 0.06 <= a < p1 - 0.06 for p0, p1 in V)):
+                s["clip"]["transform"]["y"] = y
+                n += 1
         guardar(f, d)
         print(os.path.relpath(f, p), "· subtítulos movidos", n)
 
@@ -311,7 +408,11 @@ if __name__ == "__main__":
     elif c == "cambiar-clip":
         cmd_cambiar_clip(P, op("--viejo"), op("--nuevo"), float(op("--desde", 0)))
     elif c == "subs-y":
-        cmd_subs_y(P, float(op("--y", 0)), float(op("--desde", 0)), float(op("--hasta", 1e9)), int(op("--timeline", 0)))
+        cmd_subs_y(P, float(op("--y", 0)), float(op("--desde", 0)), float(op("--hasta", 1e9)), int(op("--timeline", 0)), op("--clip"))
+    elif c == "capas":
+        cmd_capas(P)
+    elif c == "zooms":
+        cmd_zooms(P, op("--tramos", ""), int(op("--timeline", 0)), float(op("--rango", 0.12)), float(op("--velocidad", 0.06)))
     elif c == "sacar-texto":
         cmd_sacar_texto(P, [x for x in a[2:] if not x.startswith("--")])
     elif c == "estilo-texto":
